@@ -1,0 +1,75 @@
+classDiagram
+  direction BT
+  OutlierMixin <|-- IsolationForest
+  BaseBagging <|-- IsolationForest
+  BaseEnsemble <|-- BaseBagging
+  MetaEstimatorMixin <|-- BaseEnsemble
+  BaseEstimator <|-- BaseEnsemble
+  DecisionTreeRegressor <|-- ExtraTreeRegressor
+  RegressorMixin <|-- DecisionTreeRegressor
+  BaseDecisionTree <|-- DecisionTreeRegressor
+  MultiOutputMixin <|-- BaseDecisionTree
+  BaseEstimator <|-- BaseDecisionTree
+  IsolationForest "1" --> "n_estimators" ExtraTreeRegressor : estimators_
+  ExtraTreeRegressor "1" --> "1" Tree : tree_
+  class BaseEstimator {
+    +get_params(deep)
+    +set_params(**params)
+  }
+  class OutlierMixin {
+    +fit_predict(X)
+  }
+  class RegressorMixin {
+    +score(X, y)
+  }
+  class BaseEnsemble {
+    +estimators_ : list
+  }
+  class BaseBagging {
+    +estimators_samples_ : list~ndarray~
+    +estimators_features_ : list~ndarray~
+    +_fit(X, y, max_samples, ...)
+  }
+  class IsolationForest {
+    +n_estimators : int = 100
+    +max_samples : 'auto' ou int ou float
+    +contamination : 'auto' ou float
+    +max_features : float = 1.0
+    +random_state : int ou None
+    +estimators_ : list~ExtraTreeRegressor~
+    +max_samples_ : int
+    +offset_ : float
+    +n_features_in_ : int
+    +fit(X, y=None, sample_weight=None)
+    +predict(X)
+    +decision_function(X)
+    +score_samples(X)
+  }
+  class BaseDecisionTree {
+    +tree_ : Tree
+    +fit(X, y)
+    +predict(X)
+    +apply(X)
+    +decision_path(X)
+    +get_depth()
+    +get_n_leaves()
+  }
+  class ExtraTreeRegressor {
+    +splitter = 'random'
+    +max_features = 1
+    +max_depth = ceil(log2(psi))
+  }
+  class Tree {
+    +node_count : int
+    +max_depth : int
+    +children_left : ndarray~int64~
+    +children_right : ndarray~int64~
+    +feature : ndarray~int64~
+    +threshold : ndarray~float64~
+    +n_node_samples : ndarray~int64~
+    +value : ndarray~float64~
+    +apply(X)
+    +decision_path(X)
+    +predict(X)
+    +compute_node_depths()
+  }
