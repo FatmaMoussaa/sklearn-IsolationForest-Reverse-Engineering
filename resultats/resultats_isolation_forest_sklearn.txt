@@ -1,0 +1,54 @@
+Isolation Forest avec scikit-learn : T = 100 , psi = 256 , contamination = 0.05 , graine = 42
+
+=== iris : 150 points x 4 attributs ===
+forêt : 100 arbres, 150 points par arbre
+seuil de décision (score) : 0.591 -> 8 anomalies sur 150
+10 points les plus anormaux (indice de ligne à partir de 0, score) :
+   1. ligne 131   s = 0.645
+   2. ligne  15   s = 0.634
+   3. ligne 117   s = 0.634
+   4. ligne  41   s = 0.630
+   5. ligne 109   s = 0.624
+   6. ligne 118   s = 0.613
+   7. ligne  13   s = 0.605
+   8. ligne  14   s = 0.592
+   9. ligne  60   s = 0.590
+  10. ligne  32   s = 0.577
+figure : figures\iris_tableau_de_bord.png
+
+=== glass : 214 points x 9 attributs ===
+forêt : 100 arbres, 214 points par arbre
+seuil de décision (score) : 0.585 -> 11 anomalies sur 214
+10 points les plus anormaux (indice de ligne à partir de 0, score) :
+   1. ligne 106   s = 0.727
+   2. ligne 107   s = 0.681
+   3. ligne 163   s = 0.674
+   4. ligne 184   s = 0.669
+   5. ligne 171   s = 0.636
+   6. ligne 172   s = 0.631
+   7. ligne 105   s = 0.618
+   8. ligne 185   s = 0.608
+   9. ligne 189   s = 0.592
+  10. ligne 174   s = 0.588
+figure : figures\glass_tableau_de_bord.png
+
+=== wdbc : 569 points x 30 attributs ===
+forêt : 100 arbres, 256 points par arbre
+seuil de décision (score) : 0.534 -> 29 anomalies sur 569
+10 points les plus anormaux (indice de ligne à partir de 0, score) :
+   1. ligne 461   s = 0.675
+   2. ligne 122   s = 0.672
+   3. ligne 212   s = 0.670
+   4. ligne 152   s = 0.654
+   5. ligne 108   s = 0.634
+   6. ligne   3   s = 0.632
+   7. ligne  12   s = 0.611
+   8. ligne  78   s = 0.604
+   9. ligne  82   s = 0.585
+  10. ligne 258   s = 0.580
+figure : figures\wdbc_tableau_de_bord.png
+
+=== Seuil automatique de scikit-learn (contamination='auto') ===
+  iris : offset_ = -0.5 -> 38 anomalies sur 150
+ glass : offset_ = -0.5 -> 21 anomalies sur 214
+  wdbc : offset_ = -0.5 -> 54 anomalies sur 569
