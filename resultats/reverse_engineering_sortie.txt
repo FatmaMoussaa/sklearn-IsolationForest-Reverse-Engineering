@@ -1,0 +1,77 @@
+Python 3.12.10 | numpy 2.5.4 | scikit-learn 1.9.1
+
+==============================================================================
+1. Hiérarchie des classes
+==============================================================================
+IsolationForest  : IsolationForest -> OutlierMixin -> BaseBagging -> BaseEnsemble -> MetaEstimatorMixin
+ExtraTreeRegressor: ExtraTreeRegressor -> DecisionTreeRegressor -> RegressorMixin -> BaseDecisionTree -> MultiOutputMixin
+arbre0.tree_      : sklearn.tree._tree.Tree (classe compilée en Cython, pas du Python pur)
+
+==============================================================================
+2. La forêt : une liste Python d'arbres
+==============================================================================
+type(estimators_)        : list
+len(estimators_)         : 100
+type(estimators_[0])     : ExtraTreeRegressor
+sys.getsizeof(liste)     : 856 octets (100 références de 8 octets + en-tête)
+réglage de chaque arbre  : splitter = random | max_features = 1 | max_depth = 8
+  -> splitter='random' + max_features=1 : un attribut tiré au hasard, un seuil tiré au hasard
+  -> max_depth = ceil(log2(psi)) = ceil(log2(150)) = 8
+
+==============================================================================
+3. Un arbre : l'objet Tree et ses tableaux numpy parallèles
+==============================================================================
+node_count (nœuds au total) : 139
+feuilles                    : 70 | nœuds internes : 69
+max_depth                   : 8
+
+tableau         dtype     forme         contenu des 6 premiers éléments
+children_left   int64     (139,)        [ 1  2  3 -1  5  6]
+children_right  int64     (139,)        [76 51  4 -1 22  7]
+feature         int64     (139,)        [ 1  3  1 -2  1  3]
+threshold       float64   (139,)        [ 3.153  2.045  2.181 -2.     2.685  0.97 ]
+n_node_samples  int64     (139,)        [150  95  82   1  81  22]
+
+Convention : children_left[i] == -1 signifie que le nœud i est une FEUILLE (feature[i] vaut alors -2).
+Le nœud 0 est la racine. La numérotation suit le parcours en profondeur d'abord.
+
+==============================================================================
+4. Un nœud : une ligne de 64 octets d'un tableau structuré
+==============================================================================
+dtype d'un nœud :
+   left_child              int64  décalage  0 octets
+   right_child             int64  décalage  8 octets
+   feature                 int64  décalage 16 octets
+   threshold               float64 décalage 24 octets
+   impurity                float64 décalage 32 octets
+   n_node_samples          int64  décalage 40 octets
+   weighted_n_node_samples float64 décalage 48 octets
+   missing_go_to_left      uint8  décalage 56 octets
+taille d'un nœud       : 64 octets
+taille de tous les nœuds: 8896 octets = 139 x 64
+les tableaux children_left, feature, threshold... sont des VUES de ce tampon unique :
+   np.shares_memory(nodes, t.children_left) -> True
+   np.shares_memory(nodes, t.children_right) -> True
+   np.shares_memory(nodes, t.feature) -> True
+   np.shares_memory(nodes, t.threshold) -> True
+   np.shares_memory(nodes, t.n_node_samples) -> True
+racine : feature = 1 | seuil = 3.153 | gauche = 1 | droite = 76 | points = 150
+Aucun point de données n'est stocké dans l'arbre : seulement (attribut, seuil) et des entiers.
+
+==============================================================================
+5. Le sous-échantillon : un tableau d'indices
+==============================================================================
+type(estimators_samples_)   : list de 100 tableaux
+estimators_samples_[0]      : ndarray int64 forme (150,) (indices de lignes de X)
+estimators_features_[0]     : [0 1 2 3] (indices des attributs utilisés)
+max_samples_                : 150
+offset_                     : -0.5 (seuil de decision)
+
+==============================================================================
+6. Le score refait à la main avec les tableaux, comparé à scikit-learn
+==============================================================================
+formule : s(x) = 2^(-E(h(x)) / c(psi)), avec h(x) = profondeur de la feuille + c(taille de la feuille)
+c(psi) = 9.1757
+écart maximal entre notre calcul et scikit-learn : 1.1102230246251565e-16
+les deux scores sont identiques : True
+point le plus anormal : ligne 131 | s = 0.645 | E(h) = 5.81
